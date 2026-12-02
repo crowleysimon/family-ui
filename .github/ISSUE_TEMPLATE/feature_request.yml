@@ -1,0 +1,24 @@
+name: Feature request
+description: Propose a shared component, icon, input helper, or contract improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the shared component or capability you would like to add or refine.
+    validations:
+      required: true
+  - type: textarea
+    id: keypad_ux
+    attributes:
+      label: Keypad-first UX rationale
+      description: Explain how it works with D-pad navigation, explicit focus states, or 1–9 hardware shortcuts.
+    validations:
+      required: true
+  - type: textarea
+    id: api_surface
+    attributes:
+      label: Proposed API and sibling apps affected
+      description: Outline proposed composables/contracts and which sibling apps benefit.

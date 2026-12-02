@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Allows every sibling app depending on family-ui to read shared Theme
+         and Hint bar defaults from the Panel app on Android 11+. -->
+    <queries>
+        <provider android:authorities="com.crowleysimon.panel.familyprefs" />
+    </queries>
+</manifest>
