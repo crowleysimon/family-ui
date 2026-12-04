@@ -17,3 +17,7 @@ keystore.properties
 .worktrees/
 .checklist-state.json
 captures/
+__pycache__/
+*.pyc
+.pytest_cache/
+icon-kit/exports/*-512.png

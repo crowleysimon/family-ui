@@ -100,6 +100,16 @@ Run Android Lint and Robolectric unit tests as **separate** Gradle invocations (
 ./gradlew :family-ui:testDebugUnitTest --console=plain
 ```
 
+## Documentation & icon kit
+
+Alongside the Compose library, this repository hosts the shared engineering docs and launcher-icon kit used across the suite:
+
+- **[Keypad-first engineering guidelines](docs/guidelines.md)** — hardware key-map contract (`Call` / `*` / `#`, `HintBar`, list wrapping, `1`–`9` shortcuts, IME handling), project skeleton, architecture rules, testing playbook, and pitfall catalogue.
+- **[Keypad Android prior art survey](docs/keypad-android-prior-art.md)** — landscape review of D-pad/T9 launchers, IMEs, ROMs, and general-purpose Android apps on compact keypad hardware.
+- **[Shared adaptive & monochrome icon kit](icon-kit/README.md)** — Expressive Tonal launcher icon artwork ([`family-icons.svg`](icon-kit/family-icons.svg)), Android adaptive/monochrome/WebP generator ([`generate_icons.py`](icon-kit/generate_icons.py)), and unit tests ([`test_generate_icons.py`](icon-kit/test_generate_icons.py)).
+
+<p align="center"><img src="icon-kit/exports/contact-sheet.png" width="520" alt="Expressive Tonal launcher icons contact sheet for the keypad app suite" /></p>
+
 ## Part of the keypad suite
 
 Built for compact Android keypad phones (such as the Doov R77 Pro and Qin F25) — touch still works when you want it, but every screen is designed to be 100% usable with the physical keypad alone. All twelve apps share [`family-ui`](https://github.com/crowleysimon/family-ui):
