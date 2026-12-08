@@ -440,7 +440,11 @@ Summary of the `family-ui` primitives (authoritative code lives in `family-ui/`)
   padding preserves 7 visible rows on 270×360 dp Doov). Pass `shortcutNumber` (1–9 via
   `shortcutNumberFor(position)`) to render Games' left-aligned `Keycap` badge before
   the row content, paired with `hideShortcutSemantics = true` + `Modifier.numberedSemantics`
-  where existing tests or accessibility read `"<digit> <label>"` (2026-11-25).
+  where existing tests or accessibility read `"<digit> <label>"` (2026-11-25). When a row
+  has a leading `shortcutNumber` keycap, place any avatar, thumbnail, or type badge on the
+  trailing edge rather than stacking a second badge between the keycap and the title;
+  keep small inline status marks (such as a favourite star) next to the title or before
+  the trailing badge (2026-12-09).
 - `EmptyState` — centred `surfaceContainerLow` rounded pill (`18 dp` corners) with
   `title` and optional `subtitle`, sized to fill the flexible `weight(1f)` body on empty
   lists across all apps (2026-11-25).
