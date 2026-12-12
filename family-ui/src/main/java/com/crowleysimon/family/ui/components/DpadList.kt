@@ -104,14 +104,15 @@ fun <T> DpadList(
             .focusable()
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                // A text field nested inside a row must receive directional, OK,
+                // and digit keys; list handling applies only while the list
+                // container itself owns focus.
+                if (!hasFocus) return@onPreviewKeyEvent false
                 val number = event.key.numberShortcut()
                 if (number != null) {
                     if (!isInitialPress(event.nativeKeyEvent.repeatCount)) {
                         return@onPreviewKeyEvent false
                     }
-                    // A text field nested inside a row must receive digits; shortcuts
-                    // apply only while the list container itself owns focus.
-                    if (!hasFocus) return@onPreviewKeyEvent false
                     if (number > numberedItems) return@onPreviewKeyEvent false
                     val index = (firstNumberedIndex..items.lastIndex)
                         .filter { isSelectable(items[it]) }
