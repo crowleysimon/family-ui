@@ -106,7 +106,6 @@ object FamilyPreferencesClient {
     fun observe(context: Context): Flow<FamilyPreferences?> {
         val appContext = context.applicationContext
         return callbackFlow {
-            trySend(read(appContext))
             val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
                 override fun onChange(selfChange: Boolean) {
                     launch(Dispatchers.IO) {
@@ -122,6 +121,7 @@ object FamilyPreferencesClient {
                 )
                 true
             }.getOrDefault(false)
+            trySend(read(appContext))
             awaitClose {
                 if (registered) {
                     runCatching {
