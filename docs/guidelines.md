@@ -676,6 +676,26 @@ Ground rules:
   satisfied while still on Home. The waits were decorative and the assertions they
   preceded were unguarded. Before writing a wait, name the string and the origin
   screen it does **not** appear on (2026-09-30).
+- **Await loaded async data, not just the screen title** (2-vCPU CI rule,
+  2026-12-15). Titles (`"Browser"`, `"Bookmarks"`, `"History"`) render
+  synchronously on frame 1 while Room/DataStore/Flow queries are still queued on
+  a background executor. After `awaitHome()`, `openBookmarks()`, `openHistory()`,
+  or typing into a search/address field, await a row/suggestion that only exists
+  once the query completes (e.g. `awaitText("1 Alpha")`, `awaitText("Search for ...")`)
+  before pressing list keys or clicking a row.
+- **Keep async tests and `StateFlow` updates race-free** (2026-12-15):
+  - Never mix `runTest` virtual time with real `Dispatchers.IO`, DataStore, or
+    `ContentProvider` work (virtual time can advance past delayed auto-clear
+    timers while IO is still running); use `runBlocking` with `withTimeout(...)`
+    or inject a `TestDispatcher`.
+  - In Robolectric integration tests with `SettingsStore`/`SettingsViewModel`,
+    share a single `FamilyPreferencesClient.observe(context)` stream via
+    `.shareIn(scope, SharingStarted.Eagerly, replay = 1)` (or inject a fake flow)
+    and await flows inside `withContext(Dispatchers.IO)` so multiple collectors
+    do not race on `ShadowContentResolver`.
+  - In `ViewModel`s, always mutate `MutableStateFlow` via `_state.update { ... }`,
+    never `_state.value = _state.value.copy(...)`, so concurrent collectors
+    cannot overwrite each other's updates.
 - **One rerun before investigating** a full-suite-only failure is a reasonable policy,
   but record recurring flakes and fix them when they bite twice.
 - **Enable animations when testing animations**: Robolectric collapses motion to a
