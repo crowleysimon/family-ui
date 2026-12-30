@@ -2,7 +2,7 @@
 
 # family-ui
 
-**Shared Jetpack Compose UI kit, Material 3 Expressive theme, and hardware keypad toolkit for compact Android keypad phones.**
+**Shared Jetpack Compose UI kit, "Flush Tonal Rail" v2 design system, and hardware keypad toolkit for compact Android keypad phones.**
 
 [![CI](https://github.com/crowleysimon/family-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/crowleysimon/family-ui/actions/workflows/ci.yml)
 ![Android 14+](https://img.shields.io/badge/Android-14%2B-3DDC84?logo=android&logoColor=white)
@@ -17,8 +17,8 @@ Compact Android keypad phones like the Doov R77 Pro and Qin F25 pack a touchscre
 
 ## Highlights
 
-- **Per-app expressive theming** — `FamilyTheme` pairs shared warm light (`#F7F7F5`) and dark (`#101418`) tonal palettes with each app's `FamilyAccent`, `FamilyShapes`, `FamilyTypography`, and Material 3 expressive `MotionScheme`.
-- **Keypad-ready lists & controls** — `DpadList`, `FocusableRow`, `HomeTabs`, `FilterBar`, `HintBar`, and `ConfirmDialog` give every screen wrap-around D-pad navigation, continuous directional repeat, and `1`–`9` hardware row jumps while keeping touch taps responsive.
+- **Per-app Flush Tonal Rail theming** — `FamilyTheme` pairs cool-neutral light (`#F6F7F9`) and dark (`#0D0F13`) `FamilyColors` tokens with each app's `FamilyAccent`, bundled `Inter` static fonts with tabular numerals (`tnum`), compact `FamilyShapes`, and calibrated non-bouncy `FamilyMotion`.
+- **Keypad-ready lists & controls** — `DpadList` (with 1-row look-ahead scrolling and optional haptics), flush `FocusableRow`, recessed segmented `HomeTabs`, `FilterBar`/`FilterStrip`, flush 1-row 3-zone `SoftkeyBar` (plus `HintBar` adapter), compact `HardwareSwitch`/`HardwareSlider`/`HardwareProgressBar`/`InlineSegmentedControl`, `UndoStrip`, `ReadingScaffold` + `ScrollRail`, and `ConfirmDialog` give every screen wrap-around D-pad navigation and responsive touch support.
 - **Hardware input guards** — `KeyRepeat` and `NumberShortcuts` separate initial action presses from held navigation keys and normalize `0`–`9` hardware key handling across IMEs.
 - **Cross-app preferences & status** — read-only `ContentProvider` contracts sync family-wide theme and hint-bar defaults from Panel and power Launcher's glanceable status strip.
 
@@ -26,23 +26,26 @@ Compact Android keypad phones like the Doov R77 Pro and Qin F25 pack a touchscre
 
 ### Theme (`com.crowleysimon.family.ui.theme`)
 
-- `FamilyTheme` — Material 3 Expressive theme wrapper with per-app `FamilyAccent` light/dark color schemes (`#F7F7F5` light canvas / `#101418` dark canvas), `FamilyShapes`, `FamilyTypography`, expressive `MotionScheme`, and `testTagsAsResourceId` semantics.
-- `familyLightColorScheme`, `familyDarkColorScheme` — Neutral tonal surface palettes parameterized by `FamilyAccent`.
+- `FamilyTheme`, `FamilyColors`, `LocalFamilyColors`, `FamilyThemeTokens`, `familyLightColors`, `familyDarkColors` — Cool-neutral v2 "Flush Tonal Rail" design tokens (`#F6F7F9` light / `#0D0F13` dark canvas) parameterized by `FamilyAccent`, complete Material 3 `ColorScheme`, `FamilyShapes` (`4/6/8/10/12 dp`), `FamilyTypography` (bundled `Inter` 400/500/600/700 with `tnum`), `FamilyMotion`, and `testTagsAsResourceId` semantics.
+- `familyLightColorScheme`, `familyDarkColorScheme` — Complete cool-neutral Material 3 color schemes parameterized by `FamilyAccent`.
 
 ### Components (`com.crowleysimon.family.ui.components`)
 
-- `DpadList` & `listPositionAt` — D-pad navigable `LazyColumn` with continuous direction repeat, `1`–`9` hardware number shortcuts, and segmented rounded card runs (`ListPosition`, `LocalListPosition`).
-- `FocusableRow` — Animated focus ring and tonal container row integrating with `DpadList`.
-- `HomeTabs` — Connected Material 3 Expressive segmented tab bar cycled via screen-level Left/Right navigation.
-- `FilterBar` — Pill-shaped filter selector bar with D-pad focus and cycling support.
-- `HintBar`, `Hint`, `FamilyHintBarStyle`, `LocalFamilyHintBarStyle` — Bottom hardware key shortcut dock (`DEFAULT`, `COMPACT`, `OFF`) that manages bottom safe-drawing insets.
-- `Keycap` — Compact neutral keycap badge (`OK`, `Call`, `1`–`9`, `*`, directional arrows, `Back`) backed by `FamilyIcons` vectors for directional and star glyphs.
-- `ConfirmDialog` — Keypad-safe confirmation dialog that swallows `Call`, `*`, and `#`, dismisses on `Back`, auto-focuses the cancel button, and draws explicit 2 dp primary focus rings.
-- `ScreenHeader`, `SectionHeader`, `MutedText`, `EmptyState` — Shared headers, uppercase section dividers, ellipsized secondary lines, and centred empty-state capsules.
+- `DpadList` — D-pad navigable `LazyColumn` with 1-row look-ahead scrolling, subtle optional haptics, continuous direction repeat, and `1`–`9` hardware number shortcuts (`ListPosition`/`LocalListPosition` retained as `@Deprecated` for source compatibility).
+- `FocusableRow` — Full-width flush tonal row with animated `3 dp` left accent rail, `17 dp` shortcut badge, and optional trailing focus chevron.
+- `HomeTabs` — Recessed segmented tab bar (`8 dp` track / `6 dp` elevated active segment) with optional `focused` prop for 2D-grid `↑` tab handoff.
+- `SoftkeyBar` & `Softkey` — Flush 1-row, 3-zone hardware softkey footer managing bottom safe-drawing insets behind its background (`HintBar` retained as a backwards-compatible adapter delegating up to 3 hints onto `SoftkeyBar`).
+- `HardwareSwitch`, `HardwareSlider`, `HardwareProgressBar`, `InlineSegmentedControl`, `FilterStrip` — Compact hardware-first controls tuned for `270×360 dp` screens.
+- `FilterBar` — Compact `5 dp` filter selector bar with D-pad focus and cycling support.
+- `UndoStrip` — Slim `32 dp` opt-in undo bar for triage screens (bound by host to hardware key `0`).
+- `ReadingScaffold` & `ScrollRail` — Shared long-form reading container with ~⅓-viewport `↑`/`↓` scrolling and a trailing `2 dp` scroll-position rail.
+- `Keycap` — Borderless `4 dp` neutral keycap badge backed by `FamilyIcons` vectors for directional and star glyphs.
+- `ConfirmDialog` — Keypad-safe confirmation dialog (`12 dp` modal) that swallows `Call`, `*`, and `#`, dismisses on `Back`, auto-focuses the cancel button, and draws explicit `1.5 dp` focus borders.
+- `ScreenHeader` (with right-aligned subtitle and optional `2 dp` `loading` bar), `SectionHeader` (sentence case), `MutedText`, and open-canvas `EmptyState` (with optional `icon`).
 
 ### Vector icons (`com.crowleysimon.family.ui.icons`)
 
-- `FamilyIcons` — Lightweight rounded vector icons (`ChevronRight`, `ChevronLeft`, `ChevronDown`, `ChevronUp`, `ArrowLeft`, `ArrowRight`, `ArrowUp`, `ArrowDown`, `Asterisk`, `Add`, `Check`, `Play`, `Pause`, `Star`, `PushPin`, `MusicNote`, `Search`).
+- `FamilyIcons` — Unified set of 52 rounded-stroke/geometric vector icons covering navigation, files, email, media, time, weather, and system controls (zero text-box fallbacks or raw Unicode glyphs).
 
 ### Hardware keypad helpers (`com.crowleysimon.family.ui.input`)
 
@@ -130,6 +133,8 @@ Built for compact Android keypad phones (such as the Doov R77 Pro and Qin F25) �
 ## License
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for the full text.
+
+Bundled `Inter` v4.1 static font weights (`family-ui/src/main/res/font/inter_*.ttf`) are licensed under the **SIL Open Font License, Version 1.1** (Copyright 2016 The Inter Project Authors).
 
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 - [SECURITY.md](SECURITY.md)
