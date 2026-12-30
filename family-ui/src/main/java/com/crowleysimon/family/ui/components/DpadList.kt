@@ -18,19 +18,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalHapticFeedback
 import com.crowleysimon.family.ui.input.isInitialPress
 import com.crowleysimon.family.ui.input.numberShortcut
 
 /**
- * Computes each selectable row's [ListPosition] within its contiguous run of
- * selectable items, so non-selectable dividers or [SectionHeader] rows split
- * segmented card groups cleanly with rounded outer caps.
+ * Legacy helper retained for source compatibility with v1 callers.
  */
+@Suppress("DEPRECATION")
 fun <T> listPositionAt(
     items: List<T>,
     index: Int,
@@ -44,6 +45,39 @@ fun <T> listPositionAt(
         !hasPrev -> ListPosition.First
         !hasNext -> ListPosition.Last
         else -> ListPosition.Middle
+    }
+}
+
+/**
+ * Computes a look-ahead scroll target index for [DpadList] so at least 1 row
+ * of context remains visible above/below the focused item whenever moving
+ * within the list. Returns `null` when no scroll is needed or inputs are
+ * out of bounds.
+ */
+internal fun computeLookAheadScrollTarget(
+    selectedIndex: Int,
+    firstVisible: Int,
+    lastVisible: Int,
+    totalCount: Int,
+    headerOffset: Int = 0,
+): Int? {
+    if (totalCount <= 1 || selectedIndex !in 0 until totalCount) return null
+    if (firstVisible < 0 || lastVisible < firstVisible) return null
+    val maxLazyIndex = (totalCount + headerOffset - 1).coerceAtLeast(0)
+    val lazySelected = (selectedIndex + headerOffset).coerceIn(0, maxLazyIndex)
+
+    if (selectedIndex == 0 && headerOffset > 0 && firstVisible > 0) {
+        return 0
+    }
+    if (lazySelected > firstVisible && lazySelected < lastVisible) {
+        return null
+    }
+    val visibleSpan = (lastVisible - firstVisible).coerceAtLeast(1)
+    return if (lazySelected <= firstVisible) {
+        if (selectedIndex == 0) 0 else (lazySelected - 1).coerceAtLeast(0)
+    } else {
+        val targetBottom = (lazySelected + 1).coerceAtMost(maxLazyIndex)
+        (targetBottom - visibleSpan).coerceIn(0, maxLazyIndex)
     }
 }
 
@@ -73,11 +107,13 @@ fun <T> DpadList(
      * scrolls with the rows on short screens without affecting item indices.
      */
     header: (@Composable () -> Unit)? = null,
+    hapticsEnabled: Boolean = true,
     onVerticalMove: ((index: Int, down: Boolean) -> Boolean)? = null,
     onHorizontal: ((direction: Int) -> Boolean)? = null,
     row: @Composable (item: T, focused: Boolean) -> Unit,
 ) {
     var hasFocus by remember { mutableStateOf(false) }
+    val haptics = LocalHapticFeedback.current
 
     LaunchedEffect(autoFocus) {
         if (autoFocus) focusRequester.requestFocus()
@@ -85,8 +121,24 @@ fun <T> DpadList(
     LaunchedEffect(selectedIndex, items.size) {
         if (items.isNotEmpty()) {
             val index = selectedIndex.coerceIn(0, items.lastIndex)
-            val offset = if (header != null && index > 0) 1 else 0
-            listState.animateScrollToItem(index + offset)
+            val headerOffset = if (header != null) 1 else 0
+            val visibleItems = listState.layoutInfo.visibleItemsInfo
+            if (visibleItems.isEmpty()) {
+                if (index > 0) {
+                    listState.animateScrollToItem(index + headerOffset)
+                }
+            } else {
+                val target = computeLookAheadScrollTarget(
+                    selectedIndex = index,
+                    firstVisible = visibleItems.first().index,
+                    lastVisible = visibleItems.last().index,
+                    totalCount = items.size,
+                    headerOffset = headerOffset,
+                )
+                if (target != null) {
+                    listState.animateScrollToItem(target)
+                }
+            }
         }
     }
     LaunchedEffect(items) {
@@ -138,6 +190,9 @@ fun <T> DpadList(
                                     null
                                 }
                             if (target != null) {
+                                if (hapticsEnabled && target != selectedIndex) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
                                 onSelectedIndexChange(target)
                                 true
                             } else {
@@ -155,6 +210,9 @@ fun <T> DpadList(
                             val target = below
                                 ?: (0..items.lastIndex).firstOrNull { isSelectable(items[it]) }
                             if (target != null) {
+                                if (hapticsEnabled && target != selectedIndex) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
                                 onSelectedIndexChange(target)
                                 true
                             } else {
@@ -184,8 +242,10 @@ fun <T> DpadList(
                 item(key = "dpad-list-header") { header() }
             }
             itemsIndexed(items, key = { _, item -> keyOf(item) }) { index, item ->
+                @Suppress("DEPRECATION")
                 val position = listPositionAt(items, index, isSelectable)
                 Box(modifier = Modifier.animateItem()) {
+                    @Suppress("DEPRECATION")
                     CompositionLocalProvider(LocalListPosition provides position) {
                         row(item, selectionVisible && index == selectedIndex && hasFocus)
                     }
