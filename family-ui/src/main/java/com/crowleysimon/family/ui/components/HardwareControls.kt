@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.crowleysimon.family.ui.theme.FamilyMotion
 import com.crowleysimon.family.ui.theme.FamilyTheme
@@ -93,7 +94,7 @@ fun HardwareSwitch(
     ) {
         Box(
             modifier = Modifier
-                .offset(x = thumbOffset)
+                .offset { IntOffset(thumbOffset.roundToPx(), 0) }
                 .size(12.dp)
                 .background(thumbColor, CircleShape),
         )

@@ -1,6 +1,7 @@
 package com.crowleysimon.family.ui.components
 
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
@@ -122,21 +123,47 @@ fun <T> DpadList(
         if (items.isNotEmpty()) {
             val index = selectedIndex.coerceIn(0, items.lastIndex)
             val headerOffset = if (header != null) 1 else 0
-            val visibleItems = listState.layoutInfo.visibleItemsInfo
+            val lazySelected = index + headerOffset
+            val layoutInfo = listState.layoutInfo
+            val visibleItems = layoutInfo.visibleItemsInfo
             if (visibleItems.isEmpty()) {
                 if (index > 0) {
-                    listState.animateScrollToItem(index + headerOffset)
+                    listState.animateScrollToItem(lazySelected)
                 }
             } else {
+                val viewportStart = layoutInfo.viewportStartOffset
+                val viewportEnd = layoutInfo.viewportEndOffset
+                val fullyVisible = visibleItems.filter {
+                    it.offset >= viewportStart && it.offset + it.size <= viewportEnd
+                }
+                val firstVisible = fullyVisible.firstOrNull()?.index ?: visibleItems.first().index
+                val lastVisible = fullyVisible.lastOrNull()?.index ?: visibleItems.last().index
                 val target = computeLookAheadScrollTarget(
                     selectedIndex = index,
-                    firstVisible = visibleItems.first().index,
-                    lastVisible = visibleItems.last().index,
+                    firstVisible = firstVisible,
+                    lastVisible = lastVisible,
                     totalCount = items.size,
                     headerOffset = headerOffset,
                 )
                 if (target != null) {
                     listState.animateScrollToItem(target)
+                }
+                // Variable-height safety check: ensure the selected item itself
+                // is completely inside the viewport after look-ahead scrolling.
+                val updatedInfo = listState.layoutInfo
+                val selectedInfo = updatedInfo.visibleItemsInfo.firstOrNull { it.index == lazySelected }
+                when {
+                    selectedInfo == null -> listState.animateScrollToItem(lazySelected)
+                    selectedInfo.offset + selectedInfo.size > updatedInfo.viewportEndOffset -> {
+                        listState.scrollBy(
+                            (selectedInfo.offset + selectedInfo.size - updatedInfo.viewportEndOffset).toFloat(),
+                        )
+                    }
+                    selectedInfo.offset < updatedInfo.viewportStartOffset -> {
+                        listState.scrollBy(
+                            (selectedInfo.offset - updatedInfo.viewportStartOffset).toFloat(),
+                        )
+                    }
                 }
             }
         }
