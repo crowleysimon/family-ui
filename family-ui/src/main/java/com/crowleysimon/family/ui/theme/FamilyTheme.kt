@@ -4,13 +4,13 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.MaterialExpressiveTheme
-import androidx.compose.material3.MotionScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -18,14 +18,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.crowleysimon.family.ui.R
 
 /**
- * Per-app light and dark primary accent pair layered onto the shared neutral
- * family canvas (`#F7F7F5` light / `#101418` dark).
+ * Per-app light and dark primary accent pair layered onto the shared
+ * cool-neutral family canvas (`#F6F7F9` light / `#0D0F13` dark).
  */
 @Immutable
 data class FamilyAccent(
@@ -39,159 +41,210 @@ data class FamilyAccent(
     val darkOnPrimaryContainer: Color,
 )
 
-fun familyLightColorScheme(accent: FamilyAccent): ColorScheme = lightColorScheme(
-    background = Color(0xFFF7F7F5),
-    surface = Color(0xFFFFFFFF),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFEFEFED),
-    surfaceContainer = Color(0xFFE8E8E5),
-    surfaceContainerHigh = Color(0xFFE1E1DD),
-    surfaceContainerHighest = Color(0xFFD7D7D2),
-    primary = accent.lightPrimary,
-    onPrimary = accent.lightOnPrimary,
-    primaryContainer = accent.lightPrimaryContainer,
-    onPrimaryContainer = accent.lightOnPrimaryContainer,
-    secondary = Color(0xFF5C6066),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE6E6E2),
-    onSecondaryContainer = Color(0xFF222428),
-    tertiary = Color(0xFF4A5568),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFE2E6EC),
-    onTertiaryContainer = Color(0xFF1C2128),
-    onBackground = Color(0xFF18191B),
-    onSurface = Color(0xFF18191B),
-    onSurfaceVariant = Color(0xFF5C6066),
-    outline = Color(0xFFC4C5C0),
-    outlineVariant = Color(0xFFD8D8D4),
-    error = Color(0xFFB3261E),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFF9DEDC),
-    onErrorContainer = Color(0xFF410E0B),
+/** Bundled Inter static weights (SIL OFL 1.1) for crisp pocket-screen legibility. */
+val InterFontFamily: FontFamily = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
 )
 
-fun familyDarkColorScheme(accent: FamilyAccent): ColorScheme = darkColorScheme(
-    background = Color(0xFF101418),
-    surface = Color(0xFF161B21),
-    surfaceContainerLowest = Color(0xFF0C1014),
-    surfaceContainerLow = Color(0xFF1A2027),
-    surfaceContainer = Color(0xFF1E252D),
-    surfaceContainerHigh = Color(0xFF252D37),
-    surfaceContainerHighest = Color(0xFF2D3642),
-    primary = accent.darkPrimary,
-    onPrimary = accent.darkOnPrimary,
-    primaryContainer = accent.darkPrimaryContainer,
-    onPrimaryContainer = accent.darkOnPrimaryContainer,
-    secondary = Color(0xFF9DA6B0),
-    onSecondary = Color(0xFF12161B),
-    secondaryContainer = Color(0xFF2A323C),
-    onSecondaryContainer = Color(0xFFD8DEE6),
-    tertiary = Color(0xFFA7B7C8),
-    onTertiary = Color(0xFF101B24),
-    tertiaryContainer = Color(0xFF233240),
-    onTertiaryContainer = Color(0xFFD5E1EC),
-    onBackground = Color(0xFFECEEEF),
-    onSurface = Color(0xFFECEEEF),
-    onSurfaceVariant = Color(0xFF9DA6B0),
-    outline = Color(0xFF3D4652),
-    outlineVariant = Color(0xFF2B323B),
-    error = Color(0xFFFF6B6B),
-    onError = Color(0xFF3B0000),
-    errorContainer = Color(0xFF5C1515),
-    onErrorContainer = Color(0xFFFFDAD6),
-)
+fun familyLightColorScheme(accent: FamilyAccent): ColorScheme {
+    val tokens = familyLightColors(accent)
+    return lightColorScheme(
+        background = tokens.background,
+        surface = tokens.surfaceElevated,
+        surfaceContainerLowest = tokens.surfaceElevated,
+        surfaceContainerLow = tokens.surfaceSubtle,
+        surfaceContainer = tokens.surfaceMuted,
+        surfaceContainerHigh = tokens.focusFill,
+        surfaceContainerHighest = tokens.keycapFill,
+        primary = accent.lightPrimary,
+        onPrimary = accent.lightOnPrimary,
+        primaryContainer = accent.lightPrimaryContainer,
+        onPrimaryContainer = accent.lightOnPrimaryContainer,
+        secondary = tokens.textSecondary,
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = tokens.surfaceMuted,
+        onSecondaryContainer = tokens.textPrimary,
+        tertiary = Color(0xFF4A5568),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = tokens.surfaceSubtle,
+        onTertiaryContainer = tokens.textPrimary,
+        onBackground = tokens.textPrimary,
+        onSurface = tokens.textPrimary,
+        onSurfaceVariant = tokens.textSecondary,
+        outline = Color(0xFFC9CFD8),
+        outlineVariant = tokens.divider,
+        error = tokens.danger,
+        onError = Color(0xFFFFFFFF),
+        errorContainer = tokens.dangerContainer,
+        onErrorContainer = Color(0xFF7A271A),
+    )
+}
+
+fun familyDarkColorScheme(accent: FamilyAccent): ColorScheme {
+    val tokens = familyDarkColors(accent)
+    return darkColorScheme(
+        background = tokens.background,
+        surface = tokens.surfaceSubtle,
+        surfaceContainerLowest = Color(0xFF080A0D),
+        surfaceContainerLow = tokens.surfaceSubtle,
+        surfaceContainer = tokens.focusFill,
+        surfaceContainerHigh = tokens.surfaceMuted,
+        surfaceContainerHighest = tokens.surfaceElevated,
+        primary = accent.darkPrimary,
+        onPrimary = accent.darkOnPrimary,
+        primaryContainer = accent.darkPrimaryContainer,
+        onPrimaryContainer = accent.darkOnPrimaryContainer,
+        secondary = tokens.textSecondary,
+        onSecondary = Color(0xFF0D0F13),
+        secondaryContainer = tokens.surfaceMuted,
+        onSecondaryContainer = tokens.textPrimary,
+        tertiary = tokens.textSecondaryFocused,
+        onTertiary = Color(0xFF0D0F13),
+        tertiaryContainer = tokens.surfaceElevated,
+        onTertiaryContainer = tokens.textPrimary,
+        onBackground = tokens.textPrimary,
+        onSurface = tokens.textPrimary,
+        onSurfaceVariant = tokens.textSecondary,
+        outline = Color(0xFF313946),
+        outlineVariant = tokens.divider,
+        error = tokens.danger,
+        onError = Color(0xFF2B0A08),
+        errorContainer = tokens.dangerContainer,
+        onErrorContainer = Color(0xFFFECDCA),
+    )
+}
 
 val FamilyShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(20.dp),
-    extraLarge = RoundedCornerShape(28.dp),
+    extraSmall = RoundedCornerShape(4.dp),
+    small = RoundedCornerShape(6.dp),
+    medium = RoundedCornerShape(8.dp),
+    large = RoundedCornerShape(10.dp),
+    extraLarge = RoundedCornerShape(12.dp),
 )
 
 val FamilyTypography = Typography(
     displayLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 50.sp,
-        lineHeight = 56.sp,
-        letterSpacing = (-0.5).sp,
+        fontSize = 48.sp,
+        lineHeight = 50.sp,
+        letterSpacing = (-1.5).sp,
+        fontFeatureSettings = "tnum",
     ),
     displayMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 40.sp,
-        lineHeight = 46.sp,
-        letterSpacing = (-0.4).sp,
+        fontSize = 36.sp,
+        lineHeight = 38.sp,
+        letterSpacing = (-1.2).sp,
+        fontFeatureSettings = "tnum",
     ),
     displaySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 32.sp,
-        lineHeight = 38.sp,
-        letterSpacing = (-0.3).sp,
+        fontSize = 26.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.8).sp,
+        fontFeatureSettings = "tnum",
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = InterFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 24.sp,
+        lineHeight = 28.sp,
+        letterSpacing = (-0.6).sp,
+        fontFeatureSettings = "tnum",
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = InterFontFamily,
+        fontWeight = FontWeight.Bold,
+        fontSize = 21.sp,
+        lineHeight = 25.sp,
+        letterSpacing = (-0.5).sp,
+        fontFeatureSettings = "tnum",
     ),
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 22.sp,
-        lineHeight = 27.sp,
-        letterSpacing = (-0.2).sp,
+        fontSize = 19.sp,
+        lineHeight = 23.sp,
+        letterSpacing = (-0.4).sp,
+        fontFeatureSettings = "tnum",
     ),
     titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 25.sp,
-        letterSpacing = (-0.2).sp,
+        fontSize = 18.sp,
+        lineHeight = 22.sp,
+        letterSpacing = (-0.4).sp,
+        fontFeatureSettings = "tnum",
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 17.sp,
         lineHeight = 21.sp,
+        letterSpacing = (-0.3).sp,
+        fontFeatureSettings = "tnum",
     ),
     titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         lineHeight = 18.sp,
+        letterSpacing = (-0.1).sp,
+        fontFeatureSettings = "tnum",
     ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
+        fontSize = 14.sp,
         lineHeight = 21.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum",
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
+        fontFamily = InterFontFamily,
+        fontWeight = FontWeight.Medium,
+        fontSize = 13.sp,
+        lineHeight = 17.sp,
+        letterSpacing = (-0.1).sp,
+        fontFeatureSettings = "tnum",
     ),
     bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
+        fontSize = 11.sp,
+        lineHeight = 14.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum",
     ),
     labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.SemiBold,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
-    ),
-    labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 15.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum",
     ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
+    labelMedium = TextStyle(
+        fontFamily = InterFontFamily,
         fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         lineHeight = 14.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum",
+    ),
+    labelSmall = TextStyle(
+        fontFamily = InterFontFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 10.sp,
+        lineHeight = 13.sp,
+        letterSpacing = 0.sp,
+        fontFeatureSettings = "tnum",
     ),
 )
 
@@ -202,23 +255,29 @@ fun FamilyTheme(
     colorSchemeOverride: (ColorScheme) -> ColorScheme = { it },
     content: @Composable () -> Unit,
 ) {
+    val familyColors = if (darkTheme) {
+        familyDarkColors(accent)
+    } else {
+        familyLightColors(accent)
+    }
     val baseScheme = if (darkTheme) {
         familyDarkColorScheme(accent)
     } else {
         familyLightColorScheme(accent)
     }
     @OptIn(ExperimentalComposeUiApi::class)
-    MaterialExpressiveTheme(
-        colorScheme = colorSchemeOverride(baseScheme),
-        motionScheme = MotionScheme.expressive(),
-        shapes = FamilyShapes,
-        typography = FamilyTypography,
-    ) {
-        Box(
-            modifier = Modifier.semantics { testTagsAsResourceId = true },
-            propagateMinConstraints = true,
+    CompositionLocalProvider(LocalFamilyColors provides familyColors) {
+        MaterialTheme(
+            colorScheme = colorSchemeOverride(baseScheme),
+            shapes = FamilyShapes,
+            typography = FamilyTypography,
         ) {
-            content()
+            Box(
+                modifier = Modifier.semantics { testTagsAsResourceId = true },
+                propagateMinConstraints = true,
+            ) {
+                content()
+            }
         }
     }
 }
