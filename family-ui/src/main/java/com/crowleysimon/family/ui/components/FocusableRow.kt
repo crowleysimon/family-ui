@@ -24,7 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.RoundRect
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -65,7 +64,7 @@ fun FocusableRow(
 ) {
     val colors = FamilyTheme.colors
     val containerColor by animateColorAsState(
-        targetValue = if (focused) colors.focusFill else Color.Transparent,
+        targetValue = if (focused) colors.focusFill else colors.focusFill.copy(alpha = 0f),
         animationSpec = FamilyMotion.fastSpec(),
         label = "rowContainer",
     )
@@ -75,7 +74,7 @@ fun FocusableRow(
         label = "rowRailAlpha",
     )
     val badgeColor by animateColorAsState(
-        targetValue = if (focused) colors.accent else Color.Transparent,
+        targetValue = if (focused) colors.accent else colors.accent.copy(alpha = 0f),
         animationSpec = FamilyMotion.fastSpec(),
         label = "rowBadgeBg",
     )

@@ -26,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -246,7 +245,7 @@ fun FilterStrip(
         items.forEachIndexed { index, (label, value) ->
             val isFocused = index == focusedIndex
             val borderColor by animateColorAsState(
-                targetValue = if (isFocused) colors.accent else Color.Transparent,
+                targetValue = if (isFocused) colors.accent else colors.accent.copy(alpha = 0f),
                 animationSpec = FamilyMotion.fastSpec(),
                 label = "filterStripBorder",
             )

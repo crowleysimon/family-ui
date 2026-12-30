@@ -413,6 +413,24 @@ object FamilyIcons {
         }
     }
 
+    val FileVideo: ImageVector by lazy {
+        strokeIcon("FileVideo", lineWidth = 1.8f) {
+            moveTo(6f, 3.5f)
+            lineTo(14f, 3.5f)
+            lineTo(18.5f, 8f)
+            lineTo(18.5f, 20.5f)
+            lineTo(6f, 20.5f)
+            close()
+            moveTo(14f, 3.5f)
+            lineTo(14f, 8f)
+            lineTo(18.5f, 8f)
+            moveTo(10f, 10.5f)
+            lineTo(15f, 13f)
+            lineTo(10f, 15.5f)
+            close()
+        }
+    }
+
     val FileGeneric: ImageVector by lazy {
         strokeIcon("FileGeneric", lineWidth = 1.8f) {
             moveTo(6f, 3.5f)

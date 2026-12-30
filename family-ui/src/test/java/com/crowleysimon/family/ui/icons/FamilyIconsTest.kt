@@ -27,7 +27,7 @@ class FamilyIconsTest {
             FamilyIcons.PushPin,
             FamilyIcons.MusicNote,
             FamilyIcons.Search,
-            // New 35
+            // New 36
             FamilyIcons.Close,
             FamilyIcons.MoreHorizontal,
             FamilyIcons.Refresh,
@@ -37,6 +37,7 @@ class FamilyIconsTest {
             FamilyIcons.FileImage,
             FamilyIcons.FileTable,
             FamilyIcons.FileAudio,
+            FamilyIcons.FileVideo,
             FamilyIcons.FileGeneric,
             FamilyIcons.Paperclip,
             FamilyIcons.StarOutline,
@@ -65,7 +66,7 @@ class FamilyIconsTest {
             FamilyIcons.Brightness,
         )
 
-        assertEquals(52, allIcons.size)
+        assertEquals(53, allIcons.size)
         val seenNames = mutableSetOf<String>()
         allIcons.forEach { icon ->
             assertTrue("Duplicate icon name: ${icon.name}", seenNames.add(icon.name))

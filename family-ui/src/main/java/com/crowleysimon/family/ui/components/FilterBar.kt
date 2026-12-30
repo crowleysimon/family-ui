@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -48,7 +47,7 @@ fun FilterBar(
         label = "filterContainer",
     )
     val border by animateColorAsState(
-        targetValue = if (focused) colors.accent else Color.Transparent,
+        targetValue = if (focused) colors.accent else colors.accent.copy(alpha = 0f),
         animationSpec = FamilyMotion.fastSpec(),
         label = "filterBorder",
     )

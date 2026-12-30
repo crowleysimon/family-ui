@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusProperties
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -60,7 +59,7 @@ fun HomeTabs(
         labels.forEachIndexed { index, label ->
             val isSelected = index == selectedIndex
             val container by animateColorAsState(
-                targetValue = if (isSelected) colors.surfaceElevated else Color.Transparent,
+                targetValue = if (isSelected) colors.surfaceElevated else colors.surfaceElevated.copy(alpha = 0f),
                 animationSpec = FamilyMotion.fastSpec(),
                 label = "tabContainer",
             )
@@ -70,7 +69,7 @@ fun HomeTabs(
                 label = "tabContent",
             )
             val borderColor by animateColorAsState(
-                targetValue = if (isSelected && focused) colors.accent else Color.Transparent,
+                targetValue = if (isSelected && focused) colors.accent else colors.accent.copy(alpha = 0f),
                 animationSpec = FamilyMotion.fastSpec(),
                 label = "tabFocusBorder",
             )
