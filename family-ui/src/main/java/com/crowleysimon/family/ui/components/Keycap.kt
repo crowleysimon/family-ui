@@ -1,8 +1,6 @@
 package com.crowleysimon.family.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -24,19 +22,12 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.crowleysimon.family.ui.icons.FamilyIcons
+import com.crowleysimon.family.ui.theme.FamilyTheme
 
 /**
- * Miniature neutral keycap badge for hardware shortcut labels (`OK`, `Call`,
- * `1`–`9`, `*`, `◀▶`, `Back`) so key identifiers visually separate from
- * adjacent numbers and labels while reserving the app's accent hue for focus
- * and active state.
- *
- * Directional and star labels render crisp [FamilyIcons] vectors while still
- * exposing [label] in semantics so screen readers and UI tests observe the
- * caller's exact key text.
- *
- * Set [tonal] = true inside the [HintBar] dock so keycaps sit softly on the
- * raised `surfaceContainerHigh` dock without competing against screen content.
+ * Miniature borderless keycap badge for hardware shortcut labels (`OK`, `Call`,
+ * `1`–`9`, `*`, `←→`, `Back`). Directional and star labels render crisp
+ * [FamilyIcons] vectors while preserving [label] in semantics.
  */
 @Composable
 fun Keycap(
@@ -44,49 +35,26 @@ fun Keycap(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     muted: Boolean = false,
-    tonal: Boolean = false,
+    @Suppress("UNUSED_PARAMETER") tonal: Boolean = true,
 ) {
-    val shape = RoundedCornerShape(6.dp)
-    val dark = isSystemInDarkTheme()
-    val bg = when {
-        tonal && dark -> MaterialTheme.colorScheme.surfaceContainerHighest
-        tonal -> MaterialTheme.colorScheme.surfaceContainerLow
-        muted -> MaterialTheme.colorScheme.surfaceContainerHigh
-        dark -> MaterialTheme.colorScheme.surfaceContainerHighest
-        else -> MaterialTheme.colorScheme.surface
-    }
-    val fg = if (muted) {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    val borderColor = if (muted) {
-        MaterialTheme.colorScheme.outlineVariant
-    } else {
-        MaterialTheme.colorScheme.outline.copy(alpha = 0.7f)
-    }
-    val baseStyle = if (compact) {
-        MaterialTheme.typography.labelSmall
-    } else {
-        MaterialTheme.typography.labelMedium
-    }
+    val colors = FamilyTheme.colors
+    val shape = RoundedCornerShape(4.dp)
+    val bg = if (muted) colors.surfaceSubtle else colors.keycapFill
+    val fg = if (muted) colors.textSecondary else colors.textPrimary
     val icons = keycapIconsFor(label)
-    val iconSize = if (compact) 11.dp else 13.dp
-    val minHeight = if (compact) 15.dp else 17.dp
+    val iconSize = if (compact) 10.dp else 12.dp
+    val minHeight = if (compact) 14.dp else 16.dp
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .defaultMinSize(
-                minWidth = if (compact) 18.dp else 20.dp,
+                minWidth = if (compact) 16.dp else 18.dp,
                 minHeight = minHeight,
             )
             .background(bg, shape)
-            .then(
-                if (tonal) Modifier else Modifier.border(1.dp, borderColor, shape),
-            )
             .padding(
-                horizontal = if (compact) 5.dp else 6.dp,
-                vertical = if (compact) 0.5.dp else 1.dp,
+                horizontal = if (compact) 4.dp else 5.dp,
+                vertical = if (compact) 1.dp else 1.5.dp,
             )
             .then(
                 if (icons != null) Modifier.semantics { text = AnnotatedString(label) } else Modifier,
@@ -96,7 +64,7 @@ fun Keycap(
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(1.dp),
-                modifier = Modifier.height(if (compact) 13.dp else 15.dp),
+                modifier = Modifier.height(if (compact) 12.dp else 14.dp),
             ) {
                 icons.forEach { vector ->
                     Icon(
@@ -110,8 +78,8 @@ fun Keycap(
         } else {
             Text(
                 text = label,
-                style = baseStyle.copy(
-                    fontWeight = if (tonal) FontWeight.Bold else FontWeight.SemiBold,
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontWeight = FontWeight.SemiBold,
                     fontFeatureSettings = "tnum",
                 ),
                 color = fg,
