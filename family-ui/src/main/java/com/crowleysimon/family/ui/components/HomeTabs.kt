@@ -1,8 +1,8 @@
 package com.crowleysimon.family.ui.components
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -16,7 +16,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
@@ -25,12 +28,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.crowleysimon.family.ui.theme.FamilyMotion
+import com.crowleysimon.family.ui.theme.FamilyTheme
 
 /**
- * Connected Material 3 Expressive segmented tab bar: outer segments carry pill
- * end-caps, inner joins stay crisp at 6 dp, and the active tab springs into a
- * full pill filled with the app's primary accent. Tabs never take D-pad focus —
- * the screen-level Left/Right handler cycles them.
+ * Recessed segmented control tab bar for `family-ui` v2: a `surfaceSubtle`
+ * track (`8.dp` radius) holding equal-width `6.dp` segments where the active
+ * tab elevates on `surfaceElevated`. When [focused] is `true` (used by 2D-grid
+ * screens handing focus up from the top row), the active segment draws a
+ * crisp `1.5.dp` accent border.
  */
 @Composable
 fun HomeTabs(
@@ -38,78 +44,75 @@ fun HomeTabs(
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    focused: Boolean = false,
 ) {
-    val motion = MaterialTheme.motionScheme
-    val pillRadius = 20.dp
-    val innerRadius = 6.dp
+    val colors = FamilyTheme.colors
+    val trackShape = RoundedCornerShape(8.dp)
+    val segmentShape = RoundedCornerShape(6.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(start = 8.dp, end = 8.dp, bottom = 4.dp)
+            .background(colors.surfaceSubtle, trackShape)
+            .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         labels.forEachIndexed { index, label ->
             val isSelected = index == selectedIndex
-            val isFirst = index == 0
-            val isLast = index == labels.lastIndex
-            val startCorner by animateDpAsState(
-                targetValue = if (isSelected || isFirst) pillRadius else innerRadius,
-                animationSpec = motion.fastSpatialSpec(),
-                label = "tabStartCorner",
-            )
-            val endCorner by animateDpAsState(
-                targetValue = if (isSelected || isLast) pillRadius else innerRadius,
-                animationSpec = motion.fastSpatialSpec(),
-                label = "tabEndCorner",
-            )
-            val shape = RoundedCornerShape(
-                topStart = startCorner,
-                bottomStart = startCorner,
-                topEnd = endCorner,
-                bottomEnd = endCorner,
-            )
             val container by animateColorAsState(
-                targetValue = if (isSelected) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainerLow
-                },
-                animationSpec = motion.fastEffectsSpec(),
+                targetValue = if (isSelected) colors.surfaceElevated else Color.Transparent,
+                animationSpec = FamilyMotion.fastSpec(),
                 label = "tabContainer",
             )
             val contentColor by animateColorAsState(
-                targetValue = if (isSelected) {
-                    MaterialTheme.colorScheme.onPrimary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-                animationSpec = motion.fastEffectsSpec(),
+                targetValue = if (isSelected) colors.textPrimary else colors.textSecondary,
+                animationSpec = FamilyMotion.fastSpec(),
                 label = "tabContent",
+            )
+            val borderColor by animateColorAsState(
+                targetValue = if (isSelected && focused) colors.accent else Color.Transparent,
+                animationSpec = FamilyMotion.fastSpec(),
+                label = "tabFocusBorder",
             )
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                    fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
                 ),
                 color = contentColor,
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(
-                    minFontSize = 8.sp,
-                    maxFontSize = 12.sp,
+                    minFontSize = 9.sp,
+                    maxFontSize = 11.5.sp,
                 ),
                 softWrap = false,
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
                     .focusProperties { canFocus = false }
-                    .clip(shape)
-                    .background(container, shape)
+                    .then(
+                        if (isSelected && !colors.isDark) {
+                            Modifier.shadow(1.dp, segmentShape)
+                        } else {
+                            Modifier
+                        },
+                    )
+                    .clip(segmentShape)
+                    .background(container, segmentShape)
+                    .border(width = 1.5.dp, color = borderColor, shape = segmentShape)
+                    .then(
+                        if (isSelected && focused) {
+                            Modifier.testTag("home-tabs-focused")
+                        } else {
+                            Modifier
+                        },
+                    )
                     .clickable { onSelect(index) }
                     .semantics {
                         selected = isSelected
                         role = Role.Tab
                     }
-                    .padding(horizontal = 6.dp, vertical = 7.dp),
+                    .padding(horizontal = 4.dp, vertical = 4.5.dp),
             )
         }
     }
