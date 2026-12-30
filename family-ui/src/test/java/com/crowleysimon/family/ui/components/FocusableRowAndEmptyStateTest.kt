@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
+import com.crowleysimon.family.ui.icons.FamilyIcons
 import com.crowleysimon.family.ui.input.numberedSemantics
 import com.crowleysimon.family.ui.input.shortcutNumberFor
 import org.junit.Assert.assertEquals
@@ -121,20 +122,22 @@ class FocusableRowAndEmptyStateTest {
     }
 
     @Test
-    fun `EmptyState renders title and optional subtitle`() {
+    fun `EmptyState renders title, optional subtitle, and optional icon`() {
         composeRule.setContent {
             MaterialTheme {
                 Column(modifier = Modifier.fillMaxSize()) {
                     EmptyState(
-                        title = "No items yet",
-                        subtitle = "Press Call to add one",
+                        title = "No timers running",
+                        subtitle = "Press Call to set one",
+                        icon = FamilyIcons.Search,
                         modifier = Modifier.weight(1f),
                     )
                 }
             }
         }
 
-        composeRule.onNodeWithText("No items yet").assertIsDisplayed()
-        composeRule.onNodeWithText("Press Call to add one").assertIsDisplayed()
+        composeRule.onNodeWithText("No timers running").assertIsDisplayed()
+        composeRule.onNodeWithText("Press Call to set one").assertIsDisplayed()
+        composeRule.onNodeWithTag("empty-state-icon", useUnmergedTree = true).assertExists()
     }
 }
