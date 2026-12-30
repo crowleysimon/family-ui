@@ -139,7 +139,7 @@ class FamilyThemeTest {
     }
 
     @Test
-    fun `FamilyTheme provides FamilyColors, applies colorSchemeOverride, and uses 14sp bodyLarge`() {
+    fun `FamilyTheme provides FamilyColors, applies colorSchemeOverride, and uses 15sp bodyLarge`() {
         var scheme: ColorScheme? = null
         var typography: Typography? = null
         var providedFromObject: FamilyColors? = null
@@ -162,7 +162,7 @@ class FamilyThemeTest {
         composeRule.runOnIdle {
             assertEquals(rainTint, scheme?.tertiary)
             assertEquals(testAccent.darkPrimary, scheme?.primary)
-            assertEquals(14.sp, typography?.bodyLarge?.fontSize)
+            assertEquals(15.sp, typography?.bodyLarge?.fontSize)
             assertTrue(providedFromObject?.isDark == true)
             assertEquals(providedFromObject, providedFromLocal)
         }

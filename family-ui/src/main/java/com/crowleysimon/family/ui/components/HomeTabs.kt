@@ -82,7 +82,7 @@ fun HomeTabs(
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(
                     minFontSize = 9.sp,
-                    maxFontSize = 11.5.sp,
+                    maxFontSize = 12.5.sp,
                 ),
                 softWrap = false,
                 textAlign = TextAlign.Center,
