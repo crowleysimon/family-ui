@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -27,8 +28,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.crowleysimon.family.ui.input.isInitialPress
+import com.crowleysimon.family.ui.theme.FamilyTheme
 
 /**
  * Keypad-safe confirmation dialog for destructive actions:
@@ -36,7 +39,7 @@ import com.crowleysimon.family.ui.input.isInitialPress
  *   shortcuts never fire behind the modal or accidentally confirm destruction.
  * - Dismisses on [Key.Back].
  * - Auto-focuses [cancelLabel] with a 3-frame retry for async dialog attachment
- *   and draws explicit 2 dp primary focus rings on both buttons.
+ *   and draws explicit `1.5.dp` focus borders on both buttons.
  */
 @Composable
 fun ConfirmDialog(
@@ -49,6 +52,7 @@ fun ConfirmDialog(
     legend: (@Composable () -> Unit)? = null,
     onConfirmFocusedChange: ((Boolean) -> Unit)? = null,
 ) {
+    val colors = FamilyTheme.colors
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.onPreviewKeyEvent { event ->
@@ -67,14 +71,31 @@ fun ConfirmDialog(
                 else -> false
             }
         },
-        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        title = { Text(title) },
+        shape = RoundedCornerShape(12.dp),
+        containerColor = colors.surfaceElevated,
+        titleContentColor = colors.textPrimary,
+        textContentColor = colors.textSecondary,
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = colors.textPrimary,
+            )
+        },
         text = {
             if (legend == null) {
-                Text(message)
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.textSecondary,
+                )
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(message)
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.textSecondary,
+                    )
                     legend()
                 }
             }
@@ -117,7 +138,19 @@ private fun DialogButton(
     destructive: Boolean = false,
     onFocusedChange: ((Boolean) -> Unit)? = null,
 ) {
+    val colors = FamilyTheme.colors
     var focused by remember { mutableStateOf(false) }
+    val bg = when {
+        focused && destructive -> colors.dangerContainer
+        focused -> colors.focusFill
+        else -> Color.Transparent
+    }
+    val borderColor = when {
+        focused && destructive -> colors.danger
+        focused -> colors.accent
+        else -> Color.Transparent
+    }
+    val labelColor = if (destructive) colors.danger else colors.textPrimary
     Box(
         modifier = Modifier.onFocusChanged { state ->
             focused = state.hasFocus
@@ -127,21 +160,16 @@ private fun DialogButton(
         TextButton(
             onClick = onClick,
             modifier = modifier,
-            colors = ButtonDefaults.textButtonColors(
-                containerColor = if (focused) {
-                    MaterialTheme.colorScheme.surfaceContainerHigh
-                } else {
-                    Color.Transparent
-                },
-            ),
-            border = BorderStroke(
-                width = 2.dp,
-                color = if (focused) MaterialTheme.colorScheme.primary else Color.Transparent,
-            ),
+            shape = RoundedCornerShape(7.dp),
+            colors = ButtonDefaults.textButtonColors(containerColor = bg),
+            border = BorderStroke(width = 1.5.dp, color = borderColor),
         ) {
             Text(
                 text = label,
-                color = if (destructive) MaterialTheme.colorScheme.error else Color.Unspecified,
+                style = MaterialTheme.typography.labelLarge.copy(
+                    fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
+                ),
+                color = labelColor,
             )
         }
     }

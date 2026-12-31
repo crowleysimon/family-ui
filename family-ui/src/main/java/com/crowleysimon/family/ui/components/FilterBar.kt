@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -27,6 +26,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.crowleysimon.family.ui.input.isInitialPress
+import com.crowleysimon.family.ui.theme.FamilyMotion
+import com.crowleysimon.family.ui.theme.FamilyTheme
 
 @Composable
 fun FilterBar(
@@ -38,26 +39,22 @@ fun FilterBar(
     focusRequester: FocusRequester,
     modifier: Modifier = Modifier,
 ) {
-    val shape = RoundedCornerShape(999.dp)
-    val motion = MaterialTheme.motionScheme
+    val colors = FamilyTheme.colors
+    val shape = RoundedCornerShape(5.dp)
     val container by animateColorAsState(
-        targetValue = if (focused) {
-            MaterialTheme.colorScheme.primaryContainer
-        } else {
-            MaterialTheme.colorScheme.surfaceContainerLow
-        },
-        animationSpec = motion.fastEffectsSpec(),
+        targetValue = if (focused) colors.focusFill else colors.surfaceSubtle,
+        animationSpec = FamilyMotion.fastSpec(),
         label = "filterContainer",
     )
     val border by animateColorAsState(
-        targetValue = if (focused) MaterialTheme.colorScheme.primary else Color.Transparent,
-        animationSpec = motion.fastEffectsSpec(),
+        targetValue = if (focused) colors.accent else colors.accent.copy(alpha = 0f),
+        animationSpec = FamilyMotion.fastSpec(),
         label = "filterBorder",
     )
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 3.dp)
+            .padding(horizontal = 11.dp, vertical = 3.dp)
             .focusRequester(focusRequester)
             .focusable()
             .onPreviewKeyEvent { event ->
@@ -92,22 +89,18 @@ fun FilterBar(
             style = MaterialTheme.typography.labelMedium.copy(
                 fontWeight = if (focused) FontWeight.SemiBold else FontWeight.Medium,
             ),
-            color = if (focused) {
-                MaterialTheme.colorScheme.onPrimaryContainer
-            } else {
-                MaterialTheme.colorScheme.onSurfaceVariant
-            },
+            color = if (focused) colors.textPrimary else colors.textSecondary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .clip(shape)
                 .background(color = container, shape = shape)
-                .border(width = 2.dp, color = border, shape = shape)
+                .border(width = 1.5.dp, color = border, shape = shape)
                 .clickable {
                     onFocused()
                     onCycle()
                 }
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = 8.dp, vertical = 4.dp),
         )
     }
 }

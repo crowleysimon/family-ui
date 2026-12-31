@@ -2,6 +2,7 @@ package com.crowleysimon.family.ui.theme
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.crowleysimon.family.ui.components.ScreenHeader
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -31,39 +33,117 @@ class FamilyThemeTest {
     val composeRule = createComposeRule()
 
     private val testAccent = FamilyAccent(
-        lightPrimary = Color(0xFFD94F18),
+        lightPrimary = Color(0xFFD04E1A),
         lightOnPrimary = Color(0xFFFFFFFF),
-        lightPrimaryContainer = Color(0xFFFDE3D7),
+        lightPrimaryContainer = Color(0xFFFCEEE7),
         lightOnPrimaryContainer = Color(0xFF5A1D04),
-        darkPrimary = Color(0xFFFF8243),
-        darkOnPrimary = Color(0xFF2B0D00),
-        darkPrimaryContainer = Color(0xFF4A210D),
+        darkPrimary = Color(0xFFFF8547),
+        darkOnPrimary = Color(0xFF140903),
+        darkPrimaryContainer = Color(0xFF2A1910),
         darkOnPrimaryContainer = Color(0xFFFFD6C2),
     )
 
     @Test
-    fun `light and dark schemes apply neutral canvas and explicit non-default M3 roles`() {
-        val light = familyLightColorScheme(testAccent)
-        assertEquals(Color(0xFFF7F7F5), light.background)
-        assertEquals(testAccent.lightPrimary, light.primary)
-        assertEquals(Color(0xFF5C6066), light.secondary)
-        assertEquals(Color(0xFF4A5568), light.tertiary)
-        assertEquals(Color(0xFFF9DEDC), light.errorContainer)
-        assertEquals(Color(0xFF410E0B), light.onErrorContainer)
+    fun `light and dark FamilyColors match v2 cool-neutral tokens`() {
+        val light = familyLightColors(testAccent)
+        assertEquals(Color(0xFFF6F7F9), light.background)
+        assertEquals(Color(0xFFECEFF4), light.surfaceSubtle)
+        assertEquals(Color(0xFFE2E6ED), light.surfaceMuted)
+        assertEquals(Color(0xFFFFFFFF), light.surfaceElevated)
+        assertEquals(Color(0xFFEAEFF5), light.focusFill)
+        assertEquals(Color(0xFF101318), light.textPrimary)
+        assertEquals(Color(0xFF646D7A), light.textSecondary)
+        assertEquals(Color(0xFF4A5362), light.textSecondaryFocused)
+        assertEquals(Color(0xFFE3E7EE), light.divider)
+        assertEquals(Color(0xFFE7EBF0), light.keycapFill)
+        assertEquals(Color(0xFFFFFFFF), light.toggleOffKnob)
+        assertEquals(Color(0x6B101318), light.scrim)
+        assertEquals(Color(0xFFD92D20), light.danger)
+        assertEquals(Color(0xFFFEE4E2), light.dangerContainer)
+        assertEquals(testAccent.lightPrimary, light.accent)
+        assertEquals(testAccent.lightOnPrimary, light.onAccent)
+        assertEquals(testAccent.lightPrimaryContainer, light.accentSoft)
+        assertFalse(light.isDark)
 
-        val dark = familyDarkColorScheme(testAccent)
-        assertEquals(Color(0xFF101418), dark.background)
-        assertEquals(testAccent.darkPrimary, dark.primary)
-        assertEquals(Color(0xFF9DA6B0), dark.secondary)
-        assertEquals(Color(0xFFA7B7C8), dark.tertiary)
-        assertEquals(Color(0xFF5C1515), dark.errorContainer)
-        assertEquals(Color(0xFFFFDAD6), dark.onErrorContainer)
+        val dark = familyDarkColors(testAccent)
+        assertEquals(Color(0xFF0D0F13), dark.background)
+        assertEquals(Color(0xFF141820), dark.surfaceSubtle)
+        assertEquals(Color(0xFF1E242E), dark.surfaceMuted)
+        assertEquals(Color(0xFF202733), dark.surfaceElevated)
+        assertEquals(Color(0xFF181D26), dark.focusFill)
+        assertEquals(Color(0xFFEEF1F6), dark.textPrimary)
+        assertEquals(Color(0xFF828C9C), dark.textSecondary)
+        assertEquals(Color(0xFFA3AEC0), dark.textSecondaryFocused)
+        assertEquals(Color(0xFF1B2029), dark.divider)
+        assertEquals(Color(0xFF1B212B), dark.keycapFill)
+        assertEquals(Color(0xFF8A94A6), dark.toggleOffKnob)
+        assertEquals(Color(0xAD04060A), dark.scrim)
+        assertEquals(Color(0xFFF97066), dark.danger)
+        assertEquals(Color(0xFF3A1517), dark.dangerContainer)
+        assertEquals(testAccent.darkPrimary, dark.accent)
+        assertEquals(testAccent.darkOnPrimary, dark.onAccent)
+        assertEquals(testAccent.darkPrimaryContainer, dark.accentSoft)
+        assertTrue(dark.isDark)
     }
 
     @Test
-    fun `FamilyTheme applies colorSchemeOverride and 16sp bodyLarge typography`() {
+    fun `light and dark color schemes map v2 cool-neutral tokens and accents`() {
+        val light = familyLightColorScheme(testAccent)
+        assertEquals(Color(0xFFF6F7F9), light.background)
+        assertEquals(Color(0xFF101318), light.onBackground)
+        assertEquals(Color(0xFF646D7A), light.onSurfaceVariant)
+        assertEquals(testAccent.lightPrimary, light.primary)
+        assertEquals(Color(0xFFD92D20), light.error)
+        assertEquals(Color(0xFFFEE4E2), light.errorContainer)
+
+        val dark = familyDarkColorScheme(testAccent)
+        assertEquals(Color(0xFF0D0F13), dark.background)
+        assertEquals(Color(0xFFEEF1F6), dark.onBackground)
+        assertEquals(Color(0xFF828C9C), dark.onSurfaceVariant)
+        assertEquals(testAccent.darkPrimary, dark.primary)
+        assertEquals(Color(0xFFF97066), dark.error)
+        assertEquals(Color(0xFF3A1517), dark.errorContainer)
+    }
+
+    @Test
+    fun `typography uses Inter with tabular numerals across all roles`() {
+        listOf(
+            FamilyTypography.displayLarge,
+            FamilyTypography.displayMedium,
+            FamilyTypography.displaySmall,
+            FamilyTypography.headlineLarge,
+            FamilyTypography.headlineMedium,
+            FamilyTypography.headlineSmall,
+            FamilyTypography.titleLarge,
+            FamilyTypography.titleMedium,
+            FamilyTypography.titleSmall,
+            FamilyTypography.bodyLarge,
+            FamilyTypography.bodyMedium,
+            FamilyTypography.bodySmall,
+            FamilyTypography.labelLarge,
+            FamilyTypography.labelMedium,
+            FamilyTypography.labelSmall,
+        ).forEach { style ->
+            assertEquals(InterFontFamily, style.fontFamily)
+            assertEquals("tnum", style.fontFeatureSettings)
+        }
+    }
+
+    @Test
+    fun `FamilyShapes uses v2 compact radius scale`() {
+        assertEquals(RoundedCornerShape(4.dp), FamilyShapes.extraSmall)
+        assertEquals(RoundedCornerShape(6.dp), FamilyShapes.small)
+        assertEquals(RoundedCornerShape(8.dp), FamilyShapes.medium)
+        assertEquals(RoundedCornerShape(10.dp), FamilyShapes.large)
+        assertEquals(RoundedCornerShape(12.dp), FamilyShapes.extraLarge)
+    }
+
+    @Test
+    fun `FamilyTheme provides FamilyColors, applies colorSchemeOverride, and uses 15sp bodyLarge`() {
         var scheme: ColorScheme? = null
         var typography: Typography? = null
+        var providedFromObject: FamilyColors? = null
+        var providedFromLocal: FamilyColors? = null
         val rainTint = Color(0xFFFFB74D)
 
         composeRule.setContent {
@@ -74,13 +154,17 @@ class FamilyThemeTest {
             ) {
                 scheme = MaterialTheme.colorScheme
                 typography = MaterialTheme.typography
+                providedFromObject = FamilyTheme.colors
+                providedFromLocal = LocalFamilyColors.current
             }
         }
 
         composeRule.runOnIdle {
             assertEquals(rainTint, scheme?.tertiary)
             assertEquals(testAccent.darkPrimary, scheme?.primary)
-            assertEquals(16.sp, typography?.bodyLarge?.fontSize)
+            assertEquals(15.sp, typography?.bodyLarge?.fontSize)
+            assertTrue(providedFromObject?.isDark == true)
+            assertEquals(providedFromObject, providedFromLocal)
         }
     }
 
